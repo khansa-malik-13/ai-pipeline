@@ -1,0 +1,70 @@
+PASS tests/calculator.test.js
+
+  Initial state
+    PASS result display shows 0
+    PASS expression display is empty
+
+  Digit input
+    PASS single digit appears in result
+    PASS multiple digits build a multi-digit number
+
+  Clear (C)
+    PASS resets result to 0 after digits
+    PASS resets expression area to empty
+    PASS clicking C button via DOM also clears
+
+  Delete (⌫)
+    PASS removes last character from input
+    PASS shows 0 when the only character is deleted
+    PASS safe to call on already-empty state
+    PASS clicking ⌫ button via DOM removes last character
+
+  Addition
+    PASS 3 + 4 = 7
+    PASS 25 + 75 = 100
+
+  Subtraction
+    PASS 10 - 3 = 7
+    PASS 100 - 58 = 42
+
+  Multiplication
+    PASS 6 × 7 = 42
+    PASS 8 × 9 = 72
+
+  Division
+    PASS 15 / 3 = 5
+    PASS 9 / 2 = 4.5
+
+  Decimal numbers
+    PASS 1.5 + 2.5 = 4
+    PASS 0.1 + 0.2 rounds correctly (no floating-point noise)
+    PASS prevents a second decimal point in the same number
+    PASS decimal button after operator prepends 0
+
+  Division by zero
+    PASS displays "Error" (not Infinity, not crash)
+    PASS does not show "Infinity"
+    PASS result element gains .error CSS class
+
+  Invalid input prevention
+    PASS pressing + with empty expression does nothing
+    PASS pressing * with empty expression does nothing
+    PASS leading minus is allowed (unary negative)
+    PASS two consecutive operators — second replaces first
+    PASS pressing = on empty expression does not crash
+
+  Post-calculation
+    PASS expression area shows the equation with = after calculate
+    PASS typing a digit after result starts a fresh expression
+    PASS .error class is removed after a valid calculation follows an error
+
+  Button DOM integration
+    PASS clicking digit button "7" updates display
+    PASS clicking "=" button computes result
+    PASS clicking "." button adds decimal
+
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        1.266 s
+Ran all test suites.
