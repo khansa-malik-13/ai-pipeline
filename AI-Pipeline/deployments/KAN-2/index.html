@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .calculator {
+      width: 320px;
+      background: #16213e;
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 20px 18px 14px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .display .expression {
+      font-size: 14px;
+      color: #a0aec0;
+      min-height: 20px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .display .result {
+      font-size: 42px;
+      font-weight: 300;
+      color: #e2e8f0;
+      word-break: break-all;
+      text-align: right;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .display .result.error {
+      font-size: 28px;
+      color: #fc8181;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border: none;
+      border-radius: 16px;
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.08s ease;
+      outline: none;
+    }
+
+    button:active { transform: scale(0.93); opacity: 0.85; }
+
+    .btn-num {
+      background: #1a2a4a;
+      color: #e2e8f0;
+    }
+
+    .btn-num:hover { background: #223358; }
+
+    .btn-op {
+      background: #533483;
+      color: #fff;
+    }
+
+    .btn-op:hover { background: #6b44a8; }
+
+    .btn-action {
+      background: #0f3460;
+      color: #63b3ed;
+    }
+
+    .btn-action:hover { background: #1a4a80; }
+
+    .btn-equals {
+      background: #e94560;
+      color: #fff;
+    }
+
+    .btn-equals:hover { background: #ff5577; }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 375px) {
+      .calculator { width: 100%; border-radius: 0; padding: 20px 12px 16px; }
+      button { height: 58px; font-size: 18px; border-radius: 12px; }
+      .buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-action" data-action="clear">C</button>
+      <button class="btn-action" data-action="delete">⌫</button>
+      <button class="btn-op"     data-action="operator" data-value="%">%</button>
+      <button class="btn-op"     data-action="operator" data-value="/">÷</button>
+
+      <button class="btn-num"    data-action="digit"    data-value="7">7</button>
+      <button class="btn-num"    data-action="digit"    data-value="8">8</button>
+      <button class="btn-num"    data-action="digit"    data-value="9">9</button>
+      <button class="btn-op"     data-action="operator" data-value="*">×</button>
+
+      <button class="btn-num"    data-action="digit"    data-value="4">4</button>
+      <button class="btn-num"    data-action="digit"    data-value="5">5</button>
+      <button class="btn-num"    data-action="digit"    data-value="6">6</button>
+      <button class="btn-op"     data-action="operator" data-value="-">−</button>
+
+      <button class="btn-num"    data-action="digit"    data-value="1">1</button>
+      <button class="btn-num"    data-action="digit"    data-value="2">2</button>
+      <button class="btn-num"    data-action="digit"    data-value="3">3</button>
+      <button class="btn-op"     data-action="operator" data-value="+">+</button>
+
+      <button class="btn-num btn-zero" data-action="digit" data-value="0">0</button>
+      <button class="btn-num"    data-action="decimal">.</button>
+      <button class="btn-equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const OPERATORS = new Set(['+', '-', '*', '/', '%']);
+
+    const state = {
+      expression: '',
+      justEvaled: false,
+    };
+
+    const exprEl   = document.getElementById('expression');
+    const resultEl = document.getElementById('result');
+
+    function currentToken() {
+      const parts = state.expression.split(/([+\-*/%])/).filter(Boolean);
+      return parts[parts.length - 1] ?? '';
+    }
+
+    function lastChar() {
+      return state.expression.slice(-1);
+    }
+
+    function render(displayValue, exprOverride) {
+      exprEl.textContent   = exprOverride !== undefined ? exprOverride : state.expression;
+      resultEl.textContent = displayValue;
+      resultEl.classList.toggle('error', displayValue === 'Error');
+    }
+
+    function handleDigit(v) {
+      if (state.justEvaled) {
+        state.expression  = v;
+        state.justEvaled  = false;
+      } else {
+        state.expression += v;
+      }
+      render(state.expression);
+    }
+
+    function handleDecimal() {
+      if (state.justEvaled) {
+        state.expression = '0.';
+        state.justEvaled = false;
+        render(state.expression);
+        return;
+      }
+      const token = currentToken();
+      if (token.includes('.')) return;
+      if (token === '' || OPERATORS.has(lastChar())) {
+        state.expression += '0.';
+      } else {
+        state.expression += '.';
+      }
+      render(state.expression);
+    }
+
+    function handleOperator(op) {
+      state.justEvaled = false;
+      if (state.expression === '') {
+        if (op === '-') { state.expression = '-'; render(state.expression); }
+        return;
+      }
+      if (OPERATORS.has(lastChar())) {
+        state.expression = state.expression.slice(0, -1) + op;
+      } else {
+        state.expression += op;
+      }
+      render(state.expression);
+    }
+
+    function handleClear() {
+      state.expression = '';
+      state.justEvaled = false;
+      render('0', '');
+    }
+
+    function handleDelete() {
+      if (state.justEvaled) { handleClear(); return; }
+      state.expression = state.expression.slice(0, -1);
+      render(state.expression || '0');
+    }
+
+    function handleEquals() {
+      if (state.expression === '') return;
+      const expr = state.expression;
+      if (OPERATORS.has(lastChar())) return;
+
+      let result;
+      try {
+        const sanitized = expr.replace(/[^0-9+\-*/.%()]/g, '');
+        result = Function('"use strict"; return (' + sanitized + ')')();
+        if (!isFinite(result)) {
+          result = 'Error';
+        } else {
+          result = parseFloat(result.toPrecision(12)).toString();
+        }
+      } catch {
+        result = 'Error';
+      }
+
+      render(result, expr + '=');
+      state.expression = result === 'Error' ? '' : result;
+      state.justEvaled = true;
+    }
+
+    document.querySelector('.buttons').addEventListener('click', function(e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const value  = btn.dataset.value;
+
+      switch (action) {
+        case 'digit':    handleDigit(value);    break;
+        case 'decimal':  handleDecimal();        break;
+        case 'operator': handleOperator(value);  break;
+        case 'clear':    handleClear();          break;
+        case 'delete':   handleDelete();         break;
+        case 'equals':   handleEquals();         break;
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key >= '0' && e.key <= '9')      handleDigit(e.key);
+      else if (e.key === '.')                 handleDecimal();
+      else if (['+','-','*','/','%'].includes(e.key)) handleOperator(e.key);
+      else if (e.key === 'Enter' || e.key === '=') handleEquals();
+      else if (e.key === 'Backspace')         handleDelete();
+      else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') handleClear();
+    });
+  </script>
+</body>
+</html>
