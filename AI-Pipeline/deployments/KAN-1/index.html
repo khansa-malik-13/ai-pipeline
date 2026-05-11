@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .calculator {
+      width: 320px;
+      background: #16213e;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 20px 16px 16px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .expression {
+      color: #a0aec0;
+      font-size: 14px;
+      min-height: 20px;
+      word-break: break-all;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .result {
+      color: #e2e8f0;
+      font-size: 36px;
+      font-weight: 300;
+      word-break: break-all;
+      text-align: right;
+      line-height: 1.2;
+    }
+
+    .result.error {
+      color: #fc8181;
+      font-size: 28px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border: none;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.08s ease;
+      outline: none;
+    }
+
+    button:active {
+      transform: scale(0.93);
+      filter: brightness(0.85);
+    }
+
+    .btn-number {
+      background: #1a1a2e;
+      color: #e2e8f0;
+    }
+
+    .btn-operator {
+      background: #0f3460;
+      color: #63b3ed;
+    }
+
+    .btn-equals {
+      background: #e94560;
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: #744210;
+      color: #fbd38d;
+    }
+
+    .btn-delete {
+      background: #2d3748;
+      color: #a0aec0;
+      font-size: 22px;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 375px) {
+      body {
+        align-items: flex-start;
+        padding-top: 20px;
+      }
+      .calculator {
+        width: 100%;
+        border-radius: 0;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Calculator">
+    <div class="display">
+      <div class="expression" id="expression" aria-live="polite"></div>
+      <div class="result" id="result" aria-live="assertive">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-clear" onclick="clearAll()" aria-label="Clear">C</button>
+      <button class="btn-delete" onclick="deleteLast()" aria-label="Delete last character">&#x232B;</button>
+      <button class="btn-operator" onclick="inputOperator('%')" aria-label="Percent">%</button>
+      <button class="btn-operator" onclick="inputOperator('/')" aria-label="Divide">&#247;</button>
+
+      <button class="btn-number" onclick="inputDigit('7')">7</button>
+      <button class="btn-number" onclick="inputDigit('8')">8</button>
+      <button class="btn-number" onclick="inputDigit('9')">9</button>
+      <button class="btn-operator" onclick="inputOperator('*')" aria-label="Multiply">&#215;</button>
+
+      <button class="btn-number" onclick="inputDigit('4')">4</button>
+      <button class="btn-number" onclick="inputDigit('5')">5</button>
+      <button class="btn-number" onclick="inputDigit('6')">6</button>
+      <button class="btn-operator" onclick="inputOperator('-')" aria-label="Subtract">&#8722;</button>
+
+      <button class="btn-number" onclick="inputDigit('1')">1</button>
+      <button class="btn-number" onclick="inputDigit('2')">2</button>
+      <button class="btn-number" onclick="inputDigit('3')">3</button>
+      <button class="btn-operator" onclick="inputOperator('+')" aria-label="Add">+</button>
+
+      <button class="btn-number btn-zero" onclick="inputDigit('0')">0</button>
+      <button class="btn-number" onclick="inputDecimal()">.</button>
+      <button class="btn-equals" onclick="calculate()" aria-label="Equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const OPERATORS = ['+', '-', '*', '/', '%'];
+
+    let expression = '';
+    let justCalculated = false;
+
+    const expressionEl = document.getElementById('expression');
+    const resultEl = document.getElementById('result');
+
+    function updateDisplay(expr, res) {
+      expressionEl.textContent = expr;
+      resultEl.textContent = res;
+      resultEl.classList.toggle('error', res === 'Error');
+    }
+
+    function getLastToken() {
+      // Split expression into tokens to inspect the last number
+      const tokens = expression.split(/([+\-*/%])/);
+      return tokens[tokens.length - 1];
+    }
+
+    function endsWithOperator() {
+      return expression.length > 0 && OPERATORS.includes(expression[expression.length - 1]);
+    }
+
+    function inputDigit(digit) {
+      if (justCalculated) {
+        expression = '';
+        justCalculated = false;
+      }
+      expression += digit;
+      updateDisplay(formatExpression(expression), expression || '0');
+    }
+
+    function inputDecimal() {
+      if (justCalculated) {
+        expression = '0';
+        justCalculated = false;
+      }
+      if (expression === '' || endsWithOperator()) {
+        expression += '0';
+      }
+      const lastToken = getLastToken();
+      if (lastToken.includes('.')) return;
+      expression += '.';
+      updateDisplay(formatExpression(expression), expression);
+    }
+
+    function inputOperator(op) {
+      if (expression === '' && op !== '-') return;
+
+      // Allow leading minus for negative numbers
+      if (expression === '' && op === '-') {
+        expression = '-';
+        updateDisplay(formatExpression(expression), expression);
+        return;
+      }
+
+      justCalculated = false;
+
+      if (endsWithOperator()) {
+        // Replace the last operator
+        expression = expression.slice(0, -1) + op;
+      } else {
+        expression += op;
+      }
+      updateDisplay(formatExpression(expression), expression);
+    }
+
+    function clearAll() {
+      expression = '';
+      justCalculated = false;
+      updateDisplay('', '0');
+    }
+
+    function deleteLast() {
+      if (justCalculated) {
+        clearAll();
+        return;
+      }
+      if (expression.length === 0) return;
+      expression = expression.slice(0, -1);
+      const display = expression || '0';
+      updateDisplay(formatExpression(expression), display);
+    }
+
+    function formatExpression(expr) {
+      return expr
+        .replace(/\*/g, '×')
+        .replace(/\//g, '÷');
+    }
+
+    function calculate() {
+      if (expression === '' || endsWithOperator()) return;
+
+      const raw = expression;
+      expressionEl.textContent = formatExpression(raw) + ' =';
+
+      try {
+        // Replace % with /100* for proper percentage, guard division by zero
+        const sanitized = raw.replace(/%/g, '/100');
+
+        // Check for division by zero before eval
+        if (/\/\s*0(\b|$)/.test(sanitized.replace(/\/100/g, ''))) {
+          updateDisplay(formatExpression(raw) + ' =', 'Error');
+          expression = '';
+          justCalculated = true;
+          return;
+        }
+
+        // eslint-disable-next-line no-new-func
+        const value = Function('"use strict"; return (' + sanitized + ')')();
+
+        if (!isFinite(value)) {
+          updateDisplay(formatExpression(raw) + ' =', 'Error');
+          expression = '';
+          justCalculated = true;
+          return;
+        }
+
+        // Trim floating point noise (e.g. 0.1 + 0.2 = 0.30000000000000004)
+        const rounded = parseFloat(value.toPrecision(12));
+        const resultStr = String(rounded);
+
+        expressionEl.textContent = formatExpression(raw) + ' =';
+        resultEl.textContent = resultStr;
+        resultEl.classList.remove('error');
+
+        expression = resultStr;
+        justCalculated = true;
+      } catch {
+        updateDisplay(formatExpression(raw) + ' =', 'Error');
+        expression = '';
+        justCalculated = true;
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', function(e) {
+      if (e.key >= '0' && e.key <= '9') inputDigit(e.key);
+      else if (e.key === '.') inputDecimal();
+      else if (e.key === '+') inputOperator('+');
+      else if (e.key === '-') inputOperator('-');
+      else if (e.key === '*') inputOperator('*');
+      else if (e.key === '/') { e.preventDefault(); inputOperator('/'); }
+      else if (e.key === '%') inputOperator('%');
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') clearAll();
+    });
+  </script>
+</body>
+</html>
