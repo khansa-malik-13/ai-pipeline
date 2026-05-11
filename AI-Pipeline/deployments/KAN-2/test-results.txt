@@ -1,0 +1,57 @@
+﻿PASS tests/calculator.test.js
+  Calculator - Acceptance Criteria
+    Initial state
+      v result display shows 0 on load
+      v expression display is empty on load
+      v no error CSS class on load
+    All four arithmetic operations
+      v addition: 2 + 3 = 5
+      v subtraction: 9 - 4 = 5
+      v multiplication: 6 x 7 = 42
+      v division: 8 / 2 = 4
+      v multi-digit operands: 12 + 34 = 46
+      v expression shown in expression area after equals
+    Clear button (C)
+      v resets result to 0
+      v resets expression to empty
+      v works correctly after evaluating an expression
+    Delete button (backspace)
+      v removes the last entered character
+      v shows 0 when the only digit is deleted
+      v removes an operator character
+    Decimal number support
+      v 1.5 + 2.5 = 4
+      v prevents a second decimal point in the same number
+      v decimal after an operator auto-prefixes 0
+    Division by zero
+      v displays "Error" instead of Infinity
+      v result element gets the error CSS class
+      v error class is cleared by pressing C
+    Invalid input prevention
+      v leading + operator on empty display is ignored
+      v leading - operator starts a negative number
+      v pressing two operators in a row replaces the first
+      v pressing = on empty expression does not throw or crash
+    Post-evaluation behaviour
+      v typing a digit after = starts a fresh expression
+      v pressing an operator after = continues from the result
+    Keyboard input
+      v digit keys append to expression
+      v operator key + Enter evaluates correctly
+      v = key evaluates expression
+      v Backspace removes last character
+      v Escape clears the calculator
+      v . key inserts decimal point
+    UI structure (mobile-ready)
+      v calculator wrapper element exists
+      v display area with expression and result elements exists
+      v all four operator buttons (+, -, *, /) are present
+      v digit buttons 0-9 are all present
+      v clear and delete buttons are present
+      v decimal and equals buttons are present
+
+Test Suites: 1 passed, 1 total
+Tests:       39 passed, 39 total
+Snapshots:   0 total
+Time:        0.601 s
+Ran all test suites.
