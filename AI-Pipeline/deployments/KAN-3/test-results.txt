@@ -1,0 +1,11 @@
+﻿jest.cmd : [1mTest Suites: [22m[1m[32m1 passed[39m[22m, 1 total
+At line:1 char:1
++ & "C:\Users\hp\Desktop\Jira Assignment\AI-Pipeline\node_modules\.bin\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([1mTest Suites...m[22m, 1 total:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[1mTests:       [22m[1m[32m34 passed[39m[22m, 34 total
+[1mSnapshots:   [22m0 total
+[1mTime:[22m        0.488 s, estimated 1 s
+[2mRan all test suites[22m[2m.[22m
