@@ -1,0 +1,81 @@
+PASS  tests/calculator.test.js
+
+  Initial state
+    ✓ display shows 0 on load
+    ✓ expression row is empty on load
+    ✓ error class is absent on load
+
+  Arithmetic — addition
+    ✓ 2 + 3 = 5
+    ✓ multi-digit: 15 + 27 = 42
+    ✓ 0 + 0 = 0
+
+  Arithmetic — subtraction
+    ✓ 9 - 4 = 5
+    ✓ 100 - 1 = 99
+
+  Arithmetic — multiplication
+    ✓ 6 × 7 = 42
+    ✓ 0 × 9 = 0
+
+  Arithmetic — division
+    ✓ 8 ÷ 4 = 2
+    ✓ 10 ÷ 3 ≈ 3.333…
+
+  Decimal support
+    ✓ 1.5 + 2.5 = 4
+    ✓ 5 ÷ 2 = 2.5
+    ✓ 0.1 + 0.2 result is finite and close to 0.3
+    ✓ second decimal point in same number is ignored
+
+  Division by zero
+    ✓ 5 ÷ 0 shows Error (not Infinity)
+    ✓ error CSS class is applied on division by zero
+    ✓ error class is absent after a valid result
+    ✓ Clear after Error resets display to 0 without error class
+
+  Clear button
+    ✓ resets display to 0
+    ✓ clears expression row
+    ✓ subsequent input works normally after Clear
+    ✓ C after multi-step evaluation resets correctly
+
+  Delete button
+    ✓ removes the last entered digit
+    ✓ shows 0 when the only digit is deleted
+    ✓ removes a decimal point
+    ✓ after evaluation, Delete resets to 0
+
+  Invalid input prevention
+    ✓ leading + operator is ignored (display stays 0)
+    ✓ leading * operator is ignored
+    ✓ second consecutive operator replaces the first
+    ✓ leading zero is not duplicated: pressing 0 then 5 shows 5
+
+  Expression row
+    ✓ shows full expression with = suffix after evaluation
+    ✓ expression row is cleared when a new number is typed after result
+
+  No console errors
+    ✓ no console.error during normal operations
+
+  Responsive / mobile UI structure
+    ✓ calculator wrapper element exists
+    ✓ numeric buttons 0–9 are all present
+    ✓ all four operator buttons exist
+    ✓ Clear and Delete buttons exist
+    ✓ equals button exists
+    ✓ decimal point button exists
+
+  Keyboard support
+    ✓ digit keys enter numbers
+    ✓ operator keys work
+    ✓ Backspace removes last character
+    ✓ Escape clears the calculator
+    ✓ = key evaluates expression
+
+Test Suites: 1 passed, 1 total
+Tests:       46 passed, 46 total
+Snapshots:   0 total
+Time:        0.548 s
+Ran all test suites.
