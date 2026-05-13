@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .calculator {
+      width: 320px;
+      background: #16213e;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 20px 16px 12px;
+      margin-bottom: 20px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .expression {
+      font-size: 14px;
+      color: #a0aec0;
+      min-height: 20px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .result {
+      font-size: 40px;
+      font-weight: 300;
+      color: #e2e8f0;
+      word-break: break-all;
+      text-align: right;
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+
+    .result.error {
+      color: #fc8181;
+      font-size: 32px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 18px 0;
+      transition: transform 0.08s ease, filter 0.08s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: scale(0.93);
+      filter: brightness(0.85);
+    }
+
+    .btn-number {
+      background: #1a365d;
+      color: #e2e8f0;
+    }
+
+    .btn-operator {
+      background: #2b6cb0;
+      color: #ebf8ff;
+    }
+
+    .btn-equals {
+      background: #e53e3e;
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: #744210;
+      color: #fefcbf;
+    }
+
+    .btn-delete {
+      background: #553c9a;
+      color: #e9d8fd;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+      text-align: left;
+      padding-left: 26px;
+    }
+
+    @media (max-width: 375px) {
+      .calculator {
+        width: 100vw;
+        border-radius: 0;
+        padding: 16px;
+        min-height: 100vh;
+        justify-content: center;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-clear" onclick="calc.clear()">C</button>
+      <button class="btn-delete" onclick="calc.deleteLast()">⌫</button>
+      <button class="btn-operator" onclick="calc.input('%')">%</button>
+      <button class="btn-operator" onclick="calc.input('/')">÷</button>
+
+      <button class="btn-number" onclick="calc.input('7')">7</button>
+      <button class="btn-number" onclick="calc.input('8')">8</button>
+      <button class="btn-number" onclick="calc.input('9')">9</button>
+      <button class="btn-operator" onclick="calc.input('*')">×</button>
+
+      <button class="btn-number" onclick="calc.input('4')">4</button>
+      <button class="btn-number" onclick="calc.input('5')">5</button>
+      <button class="btn-number" onclick="calc.input('6')">6</button>
+      <button class="btn-operator" onclick="calc.input('-')">−</button>
+
+      <button class="btn-number" onclick="calc.input('1')">1</button>
+      <button class="btn-number" onclick="calc.input('2')">2</button>
+      <button class="btn-number" onclick="calc.input('3')">3</button>
+      <button class="btn-operator" onclick="calc.input('+')">+</button>
+
+      <button class="btn-number btn-zero" onclick="calc.input('0')">0</button>
+      <button class="btn-number" onclick="calc.input('.')">.</button>
+      <button class="btn-equals" onclick="calc.evaluate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const calc = (() => {
+      const OPERATORS = new Set(['+', '-', '*', '/', '%']);
+      let expression = '';
+      let justEvaluated = false;
+
+      const expressionEl = document.getElementById('expression');
+      const resultEl = document.getElementById('result');
+
+      function render(main, expr, isError) {
+        resultEl.textContent = main;
+        resultEl.className = 'result' + (isError ? ' error' : '');
+        expressionEl.textContent = expr || '';
+      }
+
+      function lastChar() {
+        return expression[expression.length - 1];
+      }
+
+      function isOperator(ch) {
+        return OPERATORS.has(ch);
+      }
+
+      function clear() {
+        expression = '';
+        justEvaluated = false;
+        render('0', '');
+      }
+
+      function deleteLast() {
+        if (justEvaluated) {
+          clear();
+          return;
+        }
+        expression = expression.slice(0, -1);
+        if (expression === '' || expression === '-') {
+          expression = '';
+          render('0', '');
+        } else {
+          render(expression, '');
+        }
+      }
+
+      function input(ch) {
+        if (justEvaluated) {
+          if (isOperator(ch)) {
+            justEvaluated = false;
+          } else {
+            expression = '';
+            justEvaluated = false;
+          }
+        }
+
+        if (isOperator(ch)) {
+          if (expression === '' && ch !== '-') return;
+          if (expression === '-') return;
+          if (expression !== '' && isOperator(lastChar())) {
+            expression = expression.slice(0, -1);
+          }
+          expression += ch;
+          render(expression, '');
+          return;
+        }
+
+        if (ch === '.') {
+          const segments = expression.split(/[\+\-\*\/\%]/);
+          const currentSegment = segments[segments.length - 1];
+          if (currentSegment.includes('.')) return;
+          if (currentSegment === '') {
+            expression += '0';
+          }
+          expression += '.';
+          render(expression, '');
+          return;
+        }
+
+        if (ch === '0' && expression === '0') return;
+        if (expression === '0' && ch !== '.') {
+          expression = ch;
+        } else {
+          expression += ch;
+        }
+
+        render(expression, '');
+      }
+
+      function evaluate() {
+        if (expression === '' || isOperator(lastChar())) return;
+
+        const displayExpr = expression
+          .replace(/\*/g, '×')
+          .replace(/\//g, '÷')
+          .replace(/%/g, '%');
+
+        try {
+          const tokens = expression.split(/([+\-*\/%])/);
+
+          const checkDivByZero = (expr) => {
+            const divZeroPattern = /\/\s*0(\b|$)|%\s*0(\b|$)/;
+            const parts = expr.split(/([+\-])/);
+            for (let p of parts) {
+              if (/\/0(\.0+)?$/.test(p.trim()) || /%0(\.0+)?$/.test(p.trim())) return true;
+            }
+            return false;
+          };
+
+          if (checkDivByZero(expression)) {
+            render('Error', displayExpr + ' =', true);
+            expression = '';
+            justEvaluated = true;
+            return;
+          }
+
+          // Safe evaluation: only allow digits, operators, dot, whitespace
+          if (!/^[\d+\-*/.%\s]+$/.test(expression)) {
+            render('Error', displayExpr + ' =', true);
+            expression = '';
+            justEvaluated = true;
+            return;
+          }
+
+          // eslint-disable-next-line no-new-func
+          const raw = Function('"use strict"; return (' + expression + ')')();
+
+          if (!isFinite(raw)) {
+            render('Error', displayExpr + ' =', true);
+            expression = '';
+            justEvaluated = true;
+            return;
+          }
+
+          const formatted = parseFloat(raw.toPrecision(12)).toString();
+          expression = formatted;
+          justEvaluated = true;
+          render(formatted, displayExpr + ' =', false);
+        } catch {
+          render('Error', displayExpr + ' =', true);
+          expression = '';
+          justEvaluated = true;
+        }
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        if (key >= '0' && key <= '9') { input(key); return; }
+        if (key === '+' || key === '-' || key === '*' || key === '/') { input(key); return; }
+        if (key === '.') { input('.'); return; }
+        if (key === '%') { input('%'); return; }
+        if (key === 'Enter' || key === '=') { evaluate(); return; }
+        if (key === 'Backspace') { deleteLast(); return; }
+        if (key === 'Escape' || key === 'c' || key === 'C') { clear(); return; }
+      });
+
+      return { clear, deleteLast, input, evaluate };
+    })();
+  </script>
+</body>
+</html>
