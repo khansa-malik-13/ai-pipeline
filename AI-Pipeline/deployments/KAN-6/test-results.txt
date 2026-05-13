@@ -1,0 +1,57 @@
+PASS tests/calculator.test.js
+  Initial state
+    √ result display shows 0 on load (33 ms)
+    √ expression display is empty on load (12 ms)
+  Digit input
+    √ single digit is shown in result (13 ms)
+    √ multiple digits build a number (7 ms)
+    √ leading zero is replaced when non-zero digit is entered (11 ms)
+  Addition
+    √ 2 + 3 = 5 (10 ms)
+    √ 12 + 88 = 100 (12 ms)
+  Subtraction
+    √ 7 - 4 = 3 (10 ms)
+    √ 5 - 9 = -4 (negative result) (7 ms)
+  Multiplication
+    √ 3 × 4 = 12 (8 ms)
+    √ 6 × 7 = 42 (18 ms)
+  Division
+    √ 8 ÷ 2 = 4 (4 ms)
+    √ 9 ÷ 3 = 3 (4 ms)
+  Clear button
+    √ C resets result to 0 after digits are entered (5 ms)
+    √ C resets result to 0 after an evaluation (6 ms)
+    √ C clears the expression display (6 ms)
+  Delete button
+    √ ⌫ removes the last digit (6 ms)
+    √ ⌫ on a single digit resets to 0 (4 ms)
+    √ ⌫ on Error resets the calculator (6 ms)
+  Decimal support
+    √ 1.5 + 2.5 = 4 (10 ms)
+    √ 0.1 + 0.2 is handled without floating-point noise (5 ms)
+    √ second decimal point in same number is ignored (11 ms)
+  Division by zero
+    √ 5 ÷ 0 shows Error (6 ms)
+    √ result does not show Infinity (9 ms)
+    √ error CSS class is applied on division by zero (4 ms)
+    √ error CSS class is absent for valid results (3 ms)
+  Invalid input prevention
+    √ pressing an operator before any digit keeps display as 0 (6 ms)
+    √ consecutive operators replace each other (5 + then - then 3 = 2) (6 ms)
+  Post-evaluation behaviour
+    √ typing a digit after = starts a new expression (5 ms)
+  No console errors
+    √ no console.error during normal arithmetic operations (8 ms)
+    √ no console.error when dividing by zero (3 ms)
+    √ no console.error when using delete and clear (4 ms)
+  Mobile responsiveness
+    √ viewport meta tag is present with width=device-width (5 ms)
+    √ calculator default width (320px) fits inside 375px (4 ms)
+    √ responsive media query targets max-width 375px (3 ms)
+    √ all buttons are present in the DOM (complete keypad) (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        1.088 s
+Ran all test suites.
