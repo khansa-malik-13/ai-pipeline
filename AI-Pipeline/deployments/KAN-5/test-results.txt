@@ -1,0 +1,81 @@
+﻿ PASS  tests/calculator.test.js
+  Calculator App — Acceptance Criteria
+    Clear (C) button
+      √ resets result to "0" after entering digits (7 ms)
+      √ clears the expression line (2 ms)
+      √ resets to "0" from the initial state (idempotent) (1 ms)
+      √ resets to "0" after a completed evaluation (2 ms)
+    Delete (⌫) button
+      √ removes the last digit (1 ms)
+      √ removes the last operator (1 ms)
+      √ shows "0" when all characters are deleted (1 ms)
+      √ delete after evaluation resets to "0" (1 ms)
+      √ delete on empty/initial state stays "0" (1 ms)
+    Addition (+)
+      √ 2 + 3 = 5 (1 ms)
+      √ 999 + 1 = 1000 (1 ms)
+      √ 0 + 0 = 0 (1 ms)
+    Subtraction (-)
+      √ 9 - 4 = 5
+      √ result can be negative: 3 - 8 = -5 (1 ms)
+      √ 100 - 100 = 0 (1 ms)
+    Multiplication (×)
+      √ 6 × 7 = 42 (1 ms)
+      √ 0 × 999 = 0
+      √ 12 × 12 = 144 (1 ms)
+    Division (÷)
+      √ 10 ÷ 2 = 5 (1 ms)
+      √ 7 ÷ 2 = 3.5 (1 ms)
+      √ 1 ÷ 4 = 0.25 (1 ms)
+    Decimal support (.)
+      √ 1.5 + 2.5 = 4 (1 ms)
+      √ 0.1 + 0.2 is approximately 0.3 (float precision handled) (1 ms)
+      √ prevents multiple decimal points in the same number (3 ms)
+      √ decimal after operator auto-prepends 0 (. → 0.) (1 ms)
+      √ 3.3 * 3 = 9.9 (1 ms)
+    Division by zero
+      √ 5 ÷ 0 shows "Error" (1 ms)
+      √ result is not "Infinity"
+      √ result element gets the "error" CSS class (2 ms)
+      √ expression line shows equation with "=" on division-by-zero
+    Invalid input prevention
+      √ leading + operator is silently ignored
+      √ leading * operator is silently ignored (1 ms)
+      √ leading / operator is silently ignored (1 ms)
+      √ consecutive operators: second replaces first
+      √ leading zero not duplicated (0 + 0 stays 0) (1 ms)
+      √ evaluate on empty expression does nothing
+      √ evaluate with trailing operator is a no-op (1 ms)
+    Display correctness
+      √ result element shows current input as it is typed (1 ms)
+      √ expression line shows equation (with =) after evaluation
+      √ result shows correct value after evaluation (1 ms)
+      √ result element does NOT have "error" class in normal operation
+    Initial state on load
+      √ result element exists (1 ms)
+      √ expression element exists
+      √ result shows "0" on load (1 ms)
+      √ result element does NOT have "error" class on load
+      √ expression line is empty on load (1 ms)
+    Mobile responsive layout (375px)
+      √ HTML has a viewport meta tag with width=device-width
+      √ HTML contains a max-width media query for 375px (1 ms)
+      √ calculator has a declared pixel width (fits mobile viewport)
+    After evaluation
+      √ entering a digit after result starts a fresh expression (1 ms)
+      √ entering an operator after result continues from the result
+    Keyboard input
+      √ digit keys input numbers (2 ms)
+      √ operator key inputs operator (2 ms)
+      √ Enter key evaluates the expression (4 ms)
+      √ "=" key evaluates the expression (4 ms)
+      √ Backspace key removes the last character (2 ms)
+      √ Escape key clears the calculator (2 ms)
+      √ "c" key clears the calculator (1 ms)
+      √ "." key enters a decimal point (5 ms)
+System.Management.Automation.RemoteException
+Test Suites: 1 passed, 1 total
+Tests:       59 passed, 59 total
+Snapshots:   0 total
+Time:        0.589 s, estimated 1 s
+Ran all test suites.
